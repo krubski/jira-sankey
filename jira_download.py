@@ -106,9 +106,10 @@ if all_issues:
             'linkedin': 'LinkedIn', 'builtin': 'Builtin', 
             'networking': 'Networking', 'indeed': 'Indeed', 
             'dad': 'Dad', 'scoutify': 'Scoutify',
-            'recruiter': 'Recruiter', 'ziprecruiter': 'ZipRecruiter'
+            'recruiter': 'Recruiter', 'ziprecruiter': 'ZipRecruiter',
+            'hackajob': 'hackajob'
         }
-        return mapping.get(src.lower(), src)
+        return mapping.get(src.strip().lower(), src.strip())
 
     df_clean['Source'] = df_clean['Source'].apply(clean_source_casing)
 
@@ -124,9 +125,16 @@ if all_issues:
     df_clean['Status'] = df_clean['Status'].apply(map_and_filter_status)
 
     # ==========================================
-    # 4. FILTERING STATUS DISTRIBUTION COUNTS (QA)
+    # 4. SOURCE DISTRIBUTION COUNTS (QA)
     # ==========================================
-    print("\n4. Filtering Status Distribution Counts...")
+    print("\n4. Counting Applications by Source...")
+    raw_source_counts = df_clean['Source'].value_counts()
+    print(raw_source_counts)
+
+    # ==========================================
+    # 5. FILTERING STATUS DISTRIBUTION COUNTS (QA)
+    # ==========================================
+    print("\n5. Filtering Status Distribution Counts...")
     raw_status_counts = df_clean['Status'].value_counts()
     print(raw_status_counts)
 
@@ -142,7 +150,7 @@ if all_issues:
 
 
     # ==========================================
-    # 5. SANKEY PIPELINE COUNTS & NODE GENERATION
+    # 6. SANKEY PIPELINE COUNTS & NODE GENERATION
     # ==========================================
     total_applied = len(df_filtered)
     source_counts = df_filtered['Source'].value_counts().to_dict()
@@ -172,8 +180,9 @@ if all_issues:
         # Column 0: Sources
         {"id_key": "Builtin",                "type": "source", "name": f"Builtin ({source_counts.get('Builtin', 0)})",                     "column": 0, "color": "#07006c", "count": source_counts.get('Builtin', 0)},
         {"id_key": "Dad",                    "type": "source", "name": f"Dad ({source_counts.get('Dad', 0)})",                             "column": 0, "color": "#d4af37", "count": source_counts.get('Dad', 0)},
+        {"id_key": "hackajob",               "type": "source", "name": f"hackajob ({source_counts.get('hackajob', 0)})",                   "column": 0, "color": "#22f196", "count": source_counts.get('hackajob', 0)},
         {"id_key": "Indeed",                 "type": "source", "name": f"Indeed ({source_counts.get('Indeed', 0)})",                       "column": 0, "color": "#2164f3", "count": source_counts.get('Indeed', 0)},
-        {"id_key": "JobLeads",               "type": "source", "name": f"JobLeads ({source_counts.get('JobLeads', 0)})",                     "column": 0, "color": "#eb6c65", "count": source_counts.get('JobLeads', 0)},
+        {"id_key": "JobLeads",               "type": "source", "name": f"JobLeads ({source_counts.get('JobLeads', 0)})",                   "column": 0, "color": "#eb6c65", "count": source_counts.get('JobLeads', 0)},
         {"id_key": "LinkedIn",               "type": "source", "name": f"LinkedIn ({source_counts.get('LinkedIn', 0)})",                   "column": 0, "color": "#0072b1", "count": source_counts.get('LinkedIn', 0)},
         {"id_key": "Me",                     "type": "source", "name": f"Me ({source_counts.get('Me', 0)})",                               "column": 0, "color": "#27a6f5", "count": source_counts.get('Me', 0)},
         {"id_key": "Networking",             "type": "source", "name": f"Networking ({source_counts.get('Networking', 0)})",               "column": 0, "color": "#fa9214", "count": source_counts.get('Networking', 0)},
@@ -245,7 +254,7 @@ if all_issues:
 
 
     # ==========================================
-    # 6. HIGH-ACCURACY DATA LINK ROUTING LOOP
+    # 7. HIGH-ACCURACY DATA LINK ROUTING LOOP
     # ==========================================
     links_raw = []
 
@@ -326,7 +335,7 @@ if all_issues:
 
 
     # ==========================================
-    # 7. D3.JS RUNTIME HTML TEMPLATE GENERATION
+    # 8. D3.JS RUNTIME HTML TEMPLATE GENERATION
     # ==========================================
     print("\n6. Compiling HTML template data with custom column sorting...")
     html_template = '''<!DOCTYPE html>
@@ -1128,7 +1137,7 @@ if all_issues:
     '''
 
     # ==========================================
-    # 8. ABSOLUTE DIRECTORY FILE WRITE
+    # 9. ABSOLUTE DIRECTORY FILE WRITE
     # ==========================================
     print("\n7. Writing 'application_sankey.html' file locally...")
     try:
